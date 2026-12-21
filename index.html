@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111116" />
+    <meta name="description" content="Composez votre équipe League of Legends avec Soryna Team Builder." />
+    <title>Soryna Team Builder</title>
+    <link rel="preconnect" href="https://ddragon.leagueoflegends.com" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="champions-data.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Soryna Team Builder, accueil">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>Soryna <span class="brand-light">Team Builder</span></span>
+        </a>
+        <div class="topbar-actions">
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Passer au thème clair">
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg>
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" /></svg>
+            <span id="theme-toggle-label">Mode clair</span>
+          </button>
+          <button class="reset-button" id="reset-button" type="button">Recommencer</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <p class="eyebrow">LEAGUE OF LEGENDS</p>
+          <h1>Compose ton équipe</h1>
+          <p class="intro-copy">Choisis tes champions. Soryna t’aide à trouver ceux qui complètent ton équipe.</p>
+        </section>
+
+        <section class="builder-layout" aria-label="Team builder">
+          <div class="primary-column">
+            <section class="team-panel panel">
+              <div class="section-heading">
+                <div>
+                  <h2>Ton équipe</h2>
+                  <p class="section-copy" id="progress-copy">Choisis un champion pour commencer.</p>
+                </div>
+                <button class="text-button" id="clear-button" type="button">Tout effacer</button>
+              </div>
+              <div class="team-slots" id="team-slots"></div>
+              <p class="position-hint">Change le poste dans la liste de chaque champion. Si le poste est déjà pris, les champions échangent leurs places.</p>
+              <div class="optimization-meter" role="group" aria-label="Indice d’optimisation de l’équipe">
+                <div class="optimization-heading"><span>Indice d’optimisation</span><strong id="optimization-value">—</strong></div>
+                <div class="optimization-track"><span id="optimization-bar"></span></div>
+                <p id="optimization-note">Ajoute des champions pour évaluer l’équilibre de l’équipe.</p>
+              </div>
+            </section>
+
+            <section class="champion-panel panel">
+              <div class="section-heading champion-heading">
+                <div>
+                  <h2>Champions</h2>
+                  <p class="section-copy">Choisis une case pour le poste, puis sélectionne n’importe quel champion.</p>
+                </div>
+                <label class="search-box">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+                  <input id="champion-search" type="search" placeholder="Rechercher..." autocomplete="off" />
+                </label>
+              </div>
+              <div class="role-filters" id="role-filters" aria-label="Filtrer par rôle"></div>
+              <p class="meta-source"><span id="meta-source-copy"></span> <a id="meta-source-link" target="_blank" rel="noopener noreferrer">Source OP.GG ↗</a></p>
+              <div class="recommendation-callout" id="recommendation-callout"></div>
+              <div class="champion-grid" id="champion-grid"></div>
+              <div class="empty-state hidden" id="empty-state">Aucun champion trouvé. Essaie un autre nom ou rôle.</div>
+            </section>
+          </div>
+
+          <aside class="analysis-column">
+            <section class="analysis-panel panel">
+              <div class="section-heading">
+                <h2>Conseils pour l’équipe</h2>
+              </div>
+              <div class="identity-card" id="identity-card"></div>
+              <div class="analysis-divider"></div>
+              <h3 class="strengths-title">Forces de l’équipe</h3>
+              <div class="strength-chips" id="balance-list"></div>
+              <div class="analysis-divider"></div>
+              <section class="advice-block" aria-labelledby="jungle-advice-title">
+                <h3 class="advice-title" id="jungle-advice-title">Priorité du jungler</h3>
+                <p class="advice-copy" id="jungle-advice"></p>
+              </section>
+              <div class="analysis-divider"></div>
+              <section class="advice-block" aria-labelledby="botlane-advice-title">
+                <h3 class="advice-title" id="botlane-advice-title">Synergie botlane</h3>
+                <p class="advice-copy" id="botlane-advice"></p>
+                <div class="synergy-suggestions" id="botlane-suggestions"></div>
+              </section>
+              <div class="analysis-divider"></div>
+              <h3 class="win-condition-title">Plan de jeu</h3>
+              <div id="game-plan" class="game-plan"></div>
+              <p class="analysis-note">Les suggestions s’appuient sur les rôles et les synergies entre champions.</p>
+            </section>
+          </aside>
+        </section>
+      </main>
+      <footer class="footer"><span>SORYNA TEAM BUILDER</span><span>Développé par Blayto.</span><span>Projet indépendant · Non affilié à Riot Games</span></footer>
+    </div>
+  </body>
+</html>
