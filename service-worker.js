@@ -1,4 +1,4 @@
-const CACHE_NAME = "soryna-team-builder-v1";
+const CACHE_NAME = "soryna-team-builder-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
