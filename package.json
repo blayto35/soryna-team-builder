@@ -1,13 +1,13 @@
 {
   "name": "soryna-team-builder",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "author": "Blayto",
   "description": "Application de bureau Soryna Team Builder",
   "main": "electron/main.cjs",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis"
+    "dist:win": "electron-builder --win nsis --publish never"
   },
   "devDependencies": {
     "electron": "^45.8.2",
