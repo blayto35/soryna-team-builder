@@ -22,6 +22,7 @@
       "styles.css",
       "app.js",
       "champions-data.js",
+      "champion-profiles.js",
       "logo.png",
       "manifest.webmanifest",
       "service-worker.js",
