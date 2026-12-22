@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#111116" />
     <meta name="description" content="Composez votre équipe League of Legends avec Soryna Team Builder." />
     <title>Soryna Team Builder</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
     <link rel="preconnect" href="https://ddragon.leagueoflegends.com" />
     <link rel="stylesheet" href="styles.css" />
     <script src="champions-data.js" defer></script>
@@ -33,6 +35,13 @@
           <p class="eyebrow">LEAGUE OF LEGENDS</p>
           <h1>Compose ton équipe</h1>
           <p class="intro-copy">Choisis tes champions. Soryna t’aide à trouver ceux qui complètent ton équipe.</p>
+          <div class="install-control" id="install-control">
+            <button class="install-button" id="install-button" type="button" aria-label="Installer Soryna Team Builder sur le bureau">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M4 17v4h16v-4" /></svg>
+              <span>Installer sur le bureau</span>
+            </button>
+            <p class="install-status" id="install-status" role="status" aria-live="polite" hidden></p>
+          </div>
         </section>
 
         <section class="builder-layout" aria-label="Team builder">

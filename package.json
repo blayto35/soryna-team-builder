@@ -1,0 +1,43 @@
+{
+  "name": "soryna-team-builder",
+  "version": "1.0.0",
+  "private": true,
+  "author": "Blayto",
+  "description": "Application de bureau Soryna Team Builder",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.blayto.soryna-team-builder",
+    "productName": "Soryna Team Builder",
+    "asar": true,
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "champions-data.js",
+      "logo.png",
+      "manifest.webmanifest",
+      "service-worker.js",
+      "icons/icon-192.png",
+      "icons/icon-512.png",
+      "electron/main.cjs"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

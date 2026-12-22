@@ -70,6 +70,12 @@ button { color: inherit; }
 .eyebrow { margin: 0 0 8px; color: var(--purple); font-size: 11px; font-weight: 700; letter-spacing: .5px; }
 h1 { margin: 0; font-size: clamp(26px, 4vw, 34px); line-height: 1.15; letter-spacing: -1px; }
 .intro-copy { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.install-control { display: grid; justify-items: start; gap: 8px; margin-top: 15px; }
+.install-control[hidden],.install-status[hidden] { display: none; }
+.install-button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--accent-border); border-radius: 7px; background: var(--callout-bg); color: var(--callout-text); font-size: 12px; font-weight: 650; cursor: pointer; transition: border-color .15s, background-color .15s, color .15s; }
+.install-button:hover,.install-button:focus-visible { outline: none; border-color: var(--purple); color: var(--purple); }
+.install-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.install-status { max-width: 540px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 
 .builder-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(270px, .8fr); gap: 18px; align-items: start; }
 .primary-column,.analysis-column { display: grid; gap: 16px; }

@@ -557,3 +557,62 @@ document.addEventListener("keydown", (event) => {
 });
 
 render();
+
+const installControl = document.querySelector("#install-control");
+const installButton = document.querySelector("#install-button");
+const installStatus = document.querySelector("#install-status");
+let deferredInstallPrompt = null;
+const isInstalled =
+  window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+const isElectron = window.location.protocol === "file:" && window.navigator.userAgent.includes("Electron");
+
+function showInstallStatus(message) {
+  installStatus.textContent = message;
+  installStatus.hidden = false;
+}
+
+if (isInstalled || isElectron) {
+  installControl.hidden = true;
+} else {
+  if ("serviceWorker" in navigator && window.isSecureContext && window.location.protocol !== "file:") {
+    navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+      console.error("Impossible d’activer le cache hors ligne :", error);
+      showInstallStatus("Le cache hors ligne n’a pas pu être activé.");
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+  });
+
+  installButton.addEventListener("click", async () => {
+    if (!window.isSecureContext || window.location.protocol === "file:") {
+      showInstallStatus("Pour installer Soryna sur le bureau, ouvre le site avec une adresse HTTPS.");
+      return;
+    }
+
+    if (!deferredInstallPrompt) {
+      showInstallStatus(
+        "Ouvre le menu du navigateur et choisis « Installer Soryna Team Builder » ou « Installer cette application »."
+      );
+      return;
+    }
+
+    const installPrompt = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+
+    try {
+      await installPrompt.prompt();
+      const { outcome } = await installPrompt.userChoice;
+      showInstallStatus(outcome === "accepted" ? "Installation acceptée." : "Installation annulée.");
+    } catch (error) {
+      console.error("Impossible de démarrer l’installation :", error);
+      showInstallStatus("Impossible de démarrer l’installation. Essaie depuis le menu du navigateur.");
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    installControl.hidden = true;
+  });
+}
