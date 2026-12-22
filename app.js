@@ -586,6 +586,11 @@ function showWindowsInstaller() {
 if (isInstalled || isElectron) {
   installControl.hidden = true;
 } else {
+  installerDownload.hidden = !isWindows;
+  if (isWindows && /Firefox\//i.test(window.navigator.userAgent)) {
+    showInstallStatus("Firefox ne prend pas en charge l’installation PWA. Télécharge puis lance l’installateur Windows ci-dessous.");
+  }
+
   if ("serviceWorker" in navigator && window.isSecureContext && window.location.protocol !== "file:") {
     navigator.serviceWorker.register("./service-worker.js").catch((error) => {
       console.error("Impossible d’activer le cache hors ligne :", error);
