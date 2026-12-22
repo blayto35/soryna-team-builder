@@ -1,4 +1,4 @@
-const CACHE_NAME = "soryna-team-builder-v6";
+const CACHE_NAME = "soryna-team-builder-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,6 +6,9 @@ const APP_SHELL = [
   "./app.js",
   "./champions-data.js",
   "./champion-profiles.js",
+  "./fonts/chakra-petch-600.woff2",
+  "./fonts/chakra-petch-700.woff2",
+  "./brand/soryna-draft-icon.svg",
   "./logo.png",
   "./manifest.webmanifest",
   "./icons/icon-192.png",

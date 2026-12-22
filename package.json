@@ -1,6 +1,6 @@
 {
   "name": "soryna-team-builder",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "author": "Blayto",
   "description": "Application de bureau Soryna Team Builder",
@@ -23,6 +23,10 @@
       "app.js",
       "champions-data.js",
       "champion-profiles.js",
+      "fonts/chakra-petch-600.woff2",
+      "fonts/chakra-petch-700.woff2",
+      "fonts/OFL.txt",
+      "brand/soryna-draft-icon.svg",
       "logo.png",
       "manifest.webmanifest",
       "service-worker.js",

@@ -1423,7 +1423,7 @@ function applyTheme(theme) {
   const isDark = theme === "dark";
   document.documentElement.dataset.theme = theme;
   themeToggle.setAttribute("aria-label", isDark ? "Passer au thème clair" : "Passer au thème sombre");
-  themeColor.content = isDark ? "#070b12" : "#eef1f6";
+  themeColor.content = isDark ? "#0b0b10" : "#f3f2ee";
 }
 applyTheme(localStorage.getItem("soryna-theme") === "light" ? "light" : "dark");
 themeToggle.addEventListener("click", () => {

@@ -3,10 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#070b12" />
+    <meta name="theme-color" content="#0b0b10" />
     <meta name="description" content="Simulateur de draft League of Legends avec suggestions de picks, bans, mode Fearless et plan de jeu détaillé." />
     <title>Soryna Team Builder</title>
     <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="brand/soryna-draft-icon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
     <link rel="preconnect" href="https://ddragon.leagueoflegends.com" />
     <link rel="stylesheet" href="styles.css" />
@@ -17,9 +18,9 @@
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="Soryna Team Builder">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <span>Soryna <span class="brand-light">Draft</span></span>
+        <a class="brand" href="#" aria-label="Soryna Draft">
+          <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M84 8 H32 L18 22 V44 L30 56 H62 L66 60 V72 L62 76 H16 V92 H68 L82 78 V56 L68 42 H38 L34 38 V28 L38 24 H84 Z" /></svg>
+          <span class="brand-name">SORYNA <span class="brand-light">DRAFT</span></span>
         </a>
 
         <nav class="view-tabs" role="tablist" aria-label="Vues">
@@ -112,7 +113,7 @@
         <div class="plan" id="plan"></div>
       </main>
 
-      <footer class="footer"><span>SORYNA TEAM BUILDER</span><span>Développé par Blayto.</span><span id="data-source"></span><span>Projet indépendant · Non affilié à Riot Games</span></footer>
+      <footer class="footer"><span>SORYNA DRAFT</span><span class="signature">par <svg class="blayto-mark" viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="M18 8 H68 L82 22 V40 L74 48 L84 58 V80 L72 92 H18 Z M34 24 H62 L66 28 V36 L62 40 H34 Z M34 56 H64 L68 60 V72 L64 76 H34 Z" /></svg> <strong>BLAYTO</strong></span><span id="data-source"></span><span>Projet indépendant · Non affilié à Riot Games</span></footer>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </body>
