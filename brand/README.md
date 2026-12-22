@@ -19,14 +19,14 @@ https://claude.ai/artifact/LkAENwPFaKuXy9HUw1u9R8
 | Texte, fond clair | Os | `#F3F2EE` |
 | Signature Blayto | Volt | `#C8FF2E` |
 | Accent Soryna Draft | Violet | `#8B7CFF` |
-| Accents en réserve | Magenta · Orange · Cyan | `#FF4FA3` · `#FF8A1F` · `#22D3EE` |
+| Accents des autres applis | Magenta · Orange · Cyan | `#FF4FA3` · `#FF8A1F` · `#22D3EE` |
 
 Tous les accents ont une luminosité proche : ils restent lisibles sur l'encre.
 Sur fond clair, les logos passent en encre ; l'accent ne sert qu'en aplat.
 
 ## Typographie
 
-- Titres, chiffres, noms : **Chakra Petch** 600/700 (`../fonts/`, licence SIL OFL).
+- Titres, chiffres, noms : **Chakra Petch** 600/700 (`../src/renderer/fonts/` et `../site/fonts/`, licence SIL OFL).
 - Texte et interface : **Inter** (ou police système).
 
 ## Construction des monogrammes
@@ -39,5 +39,15 @@ la même grille.
 
 - `blayto-mark.svg` : signature.
 - `soryna-mark.svg` : S seul, accent Soryna Draft.
-- `soryna-draft-icon.svg` : icône d'appli (source des PNG de `../icons/`,
-  de `../logo.png` et de `../build/icon.ico`).
+- `soryna-draft-icon.svg` : icône d'appli (source de `../build/icon.png` et de `../site/favicon.svg`).
+
+## La gamme
+
+| Appli | Accent |
+| --- | --- |
+| **Soryna Draft** | **Violet `#8B7CFF`** |
+| Soryna Review | Cyan `#22D3EE` |
+| Soryna Suivi | Magenta `#FF4FA3` |
+| Soryna Analyse | Orange `#FF8A1F` |
+
+Dans Soryna Draft, le côté bleu utilise `#4F9DFF` et le côté rouge `#FF5A6A`.

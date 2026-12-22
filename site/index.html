@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soryna Draft</title>
+<meta name="description" content="Soryna Draft : l'application Windows pour simuler une draft League of Legends comme en tournoi. Ordre officiel des picks et bans, Bo1, Bo3, Bo5, fearless, conseils fondés sur la meta pro et analyse complète de ta composition.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+@font-face{font-family:"Chakra Petch";font-weight:600;font-display:swap;src:url(fonts/chakra-petch-600.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:700;font-display:swap;src:url(fonts/chakra-petch-700.woff2) format("woff2")}
+/* Charte Blayto · Soryna — accent Soryna Draft : violet */
+:root{color-scheme:dark;--bg:#0b0b10;--bg2:#101017;--card:#16161f;--card2:#1d1d29;--line:#262633;--ink:#f3f2ee;--soft:#d6d5de;--mute:#9b9aa8;--ac:#8b7cff;--on:#0b0b10;--volt:#c8ff2e;--ok:#3ccf8e;--warn:#facc15;--blue:#4f9dff;--red:#ff5a6a;--ally:#4f9dff;--enemy:#ff5a6a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0;font-weight:700}
+h1{font-size:clamp(34px,5vw,54px)}
+h2{font-size:clamp(28px,3.6vw,42px)}
+h3{font-size:20px}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,96px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.mute{color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:12px;font-weight:700;font-size:17px;text-decoration:none;border:1px solid var(--line);background:var(--card);transition:transform .12s,filter .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.dl{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.dl:hover{filter:brightness(1.1)}
+.dl small{font-weight:500;opacity:.85;font-size:14px}
+
+/* Navigation */
+nav{position:sticky;top:0;z-index:5;background:#0b0b10e0;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 20px "Chakra Petch",sans-serif;letter-spacing:1px}
+.mark{width:30px;height:30px;fill:var(--ac);flex:none}
+.logo em{color:var(--ac);font-style:normal}
+.sig{display:inline-flex;align-items:center;gap:7px}
+.sig strong{color:var(--ink);font:700 14px "Chakra Petch",sans-serif;letter-spacing:2px}
+.bmark{width:16px;height:16px;fill:var(--volt)}
+nav .links{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}
+nav .links a{text-decoration:none;color:var(--mute);font-weight:600}
+nav .links a:hover{color:var(--ink)}
+nav .btn{min-height:40px;padding:8px 18px;font-size:15px}
+
+/* Hero */
+.hero{position:relative;padding-top:clamp(36px,5vw,72px);background:radial-gradient(900px 420px at 80% 0%,#8b7cff14,transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p.lead{font-size:19px;color:var(--soft);margin:20px 0 28px;max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:flex;gap:22px;flex-wrap:wrap;margin-top:28px;color:var(--mute);font-size:15px}
+.facts b{color:var(--ink)}
+
+/* Sections */
+.head{max-width:44em;margin-bottom:clamp(28px,4vw,48px)}
+.head p{margin-top:14px;color:var(--soft);font-size:18px}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.feat h3{margin-bottom:10px}
+.feat p{color:var(--soft)}
+.feat .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;background:#8b7cff1a}
+.feat .ic svg{width:24px;height:24px;stroke:var(--ac);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+
+.sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
+.part{position:relative;padding:22px 0 26px}
+.part::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--line)}
+.part:nth-child(-n+3)::before{background:var(--ac)}
+.part .k{font:700 14px "Chakra Petch";color:var(--ac);letter-spacing:1px;margin-bottom:8px}
+.part h3{margin-bottom:6px}
+.part p{color:var(--soft);font-size:16px}
+
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.points{display:grid;gap:18px;margin-top:24px}
+.points div{display:flex;gap:14px}
+.points b.n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font-family:"Chakra Petch"}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.panel h3{font-size:18px;margin-bottom:4px}
+.big-er{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 12px 12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--c);margin-top:10px}
+.big-er b{font-size:16px}
+.big-er small{grid-column:1;color:var(--mute);font-size:13.5px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.big-er .pr{grid-row:1/3;grid-column:2;gap:4px}
+.big-er .pr i{width:12px;height:12px;border-radius:4px}
+.big-er.fade{opacity:.6}
+.badge{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px}
+.badge.w{background:#8b7cff1f;color:var(--warn)}
+.badge.ok{background:#3ccf8e1f;color:var(--ok)}
+.tg{display:inline-flex;align-items:center;gap:6px}
+.tg i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+
+.msg{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:20px 22px;font-size:16px}
+.msg .who{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.msg .av2{width:38px;height:38px;border-radius:10px;background:var(--card);display:grid;place-items:center}
+.msg .av2 svg{width:22px;height:22px;fill:var(--ac)}
+.msg .who b{color:var(--ac)}
+.msg p{color:var(--soft);margin-top:6px}
+.msg ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;color:var(--soft)}
+.sample{font-size:13px;color:var(--mute);margin-top:10px}
+
+.range{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.prod{display:flex;flex-direction:column;gap:10px;border-radius:18px;padding:26px;border:1px solid var(--line);background:var(--card);border-top:4px solid var(--c);text-decoration:none;transition:transform .12s}
+a.prod:hover{transform:translateY(-3px)}
+.prod svg{width:40px;height:40px;fill:var(--c)}
+.prod h3{font-size:24px}
+.prod h3 em{color:var(--c);font-style:normal}
+.prod p{color:var(--soft)}
+.prod .go{margin-top:auto;font-weight:700;color:var(--ink)}
+.prod.here{background:linear-gradient(180deg,#8b7cff14,var(--card) 60%)}
+
+.download{background:var(--ac);color:var(--on)}
+.download .btn-l{color:var(--on);font-weight:700}
+.download .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+.download p{font-size:18px;margin-top:14px;color:var(--on)}
+.files{display:grid;gap:12px}
+.file{display:flex;align-items:center;gap:16px;background:var(--bg);color:var(--ink);border-radius:14px;padding:18px 20px;text-decoration:none;border:1px solid transparent;transition:transform .12s,border-color .12s}
+.file:hover{transform:translateY(-2px);border-color:var(--on)}
+.file svg{width:30px;height:30px;flex:none;stroke:var(--ac);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.file b{display:block;font-size:18px}
+.file span{color:var(--mute);font-size:15px}
+.req{display:flex;gap:10px 24px;flex-wrap:wrap;margin-top:22px;font-size:15px;color:var(--on)}
+
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--ac);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin-top:10px;color:var(--soft)}
+
+footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+
+@media(max-width:1000px){
+  .hero .wrap,.duo,.download .wrap{grid-template-columns:minmax(0,1fr)}
+  .feats,.sheet,.range{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav .links{display:none}
+}
+@media(max-width:640px){
+  .feats,.sheet,.range,.faq{grid-template-columns:minmax(0,1fr)}
+  nav .btn{margin-left:auto}
+  .app .body{grid-template-columns:minmax(0,1fr)}
+  .app .side{display:none}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .duo2{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* ── Propre à Soryna Draft ── */
+.cap{font-size:13px;color:var(--mute);margin-top:10px;text-align:right}
+.range{grid-template-columns:repeat(4,minmax(0,1fr))}
+.prod.here{background:linear-gradient(180deg,#8b7cff14,var(--card) 60%)}
+.pt{display:block;border-radius:7px;background:var(--card2) center/cover;flex:none}
+.app{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--bg);box-shadow:0 30px 80px -30px #000,0 0 0 1px #8b7cff12;font-size:12px}
+.app .top{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--line);font:700 13px "Chakra Petch";letter-spacing:1px}
+.app .top svg{width:18px;height:18px;fill:var(--ac)}
+.app .top em{color:var(--ac);font-style:normal}
+.app .top .c{border:1px solid var(--line);border-radius:99px;padding:2px 8px;font:600 10px Inter;letter-spacing:0;color:var(--soft);background:var(--card2)}
+.app .top .c.a{border-color:var(--ac);background:#8b7cff1f}
+.board{display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:10px;padding:12px}
+.tlx{grid-column:1/-1;display:flex;gap:2px}
+.tlx i{flex:1;height:6px;border-radius:2px;background:var(--s);opacity:.28}
+.tlx i.d{opacity:.9}
+.tlx i.n{opacity:1;background:var(--ac);box-shadow:0 0 0 2px #8b7cff40}
+.tlx i.g{flex:none;width:5px;background:none}
+.tm{display:grid;gap:5px;align-content:start}
+.tm .th{font:700 11px "Chakra Petch";padding:6px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line);border-top:2px solid var(--s);display:flex;justify-content:space-between}
+.tm .th span{font:700 9px Inter;background:var(--ac);color:var(--on);border-radius:99px;padding:1px 6px}
+.tm .th span.ia{background:var(--card2);color:var(--mute)}
+.bn{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.bn i{aspect-ratio:1;border-radius:4px;background:var(--bg2) center/cover;border:1px dashed #353545;position:relative;overflow:hidden}
+.bn i.x{border-style:solid;filter:grayscale(.85) brightness(.75)}
+.bn i.x::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 45%,#ff4d5ecc 46%,#ff4d5ecc 54%,transparent 55%)}
+.sl{display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;min-height:36px}
+.sl .pt{width:26px;height:26px}
+.sl b{font:700 11px "Chakra Petch";display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl small{color:var(--mute);font-size:9.5px;display:block}
+.sl.now{border-color:var(--ac);background:linear-gradient(90deg,#8b7cff1f,var(--card) 85%)}
+.ctr{display:grid;gap:7px;align-content:start}
+.bnr{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;padding:8px 10px}
+.bnr b{font:700 14px "Chakra Petch"}
+.bnr em{color:var(--blue);font-style:normal}
+.bnr p{color:var(--soft);font-size:10.5px;margin-top:3px;line-height:1.4}
+.sg{display:flex;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 7px}
+.sg.on{border-color:var(--ac);background:linear-gradient(90deg,#8b7cff1f,var(--card) 85%)}
+.sg .pt{width:32px;height:32px}
+.sg>div{flex:1;min-width:0}
+.sg .h{display:flex;gap:5px;align-items:baseline}
+.sg .h b{font:700 12px "Chakra Petch"}
+.sg .h i{font:700 10px "Chakra Petch";color:var(--ac);font-style:normal}
+.sg .h span{margin-left:auto;color:var(--mute);font-size:9.5px;font-weight:600}
+.sg .bar{height:3px;background:var(--card2);border-radius:3px;margin:3px 0}
+.sg .bar i{display:block;height:100%;background:var(--ac);border-radius:3px;width:var(--w)}
+.sg ul{list-style:none;margin:0;padding:0;font-size:9.5px;color:var(--soft);line-height:1.35}
+.sg li::before{content:"+ ";color:var(--ok);font-weight:700}
+.sg li.n::before{content:"− ";color:var(--enemy)}
+
+/* Conseils (grand format) */
+.sugs{display:grid;gap:10px}
+.sgb{display:flex;gap:14px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.sgb.on{border-color:var(--ac);background:linear-gradient(90deg,#8b7cff1a,var(--bg2) 80%)}
+.sgb .pt{width:54px;height:54px;border-radius:11px}
+.sgb>div{flex:1;min-width:0}
+.sgb .h{display:flex;gap:8px;align-items:baseline}
+.sgb .h b{font:700 18px "Chakra Petch"}
+.sgb .h i{font:700 14px "Chakra Petch";color:var(--ac);font-style:normal}
+.sgb .h span{margin-left:auto;color:var(--mute);font-size:13px;font-weight:600}
+.sgb .bar{height:5px;background:var(--card2);border-radius:4px;margin:6px 0 7px}
+.sgb .bar i{display:block;height:100%;background:var(--ac);border-radius:4px;width:var(--w)}
+.sgb ul{list-style:none;margin:0;padding:0;font-size:14px;color:var(--soft);display:grid;gap:2px}
+.sgb li::before{content:"+ ";color:var(--ok);font-weight:700}
+.sgb li.n::before{content:"− ";color:var(--enemy)}
+.adv{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--red);background:var(--card)}
+.adv b{font:700 16px "Chakra Petch"}
+.adv b em{color:var(--red);font-style:normal}
+.adv p{color:var(--soft);font-size:14px;margin-top:4px}
+
+/* Analyse */
+.rep{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.rc .k{font:700 12px "Chakra Petch";color:var(--mute);letter-spacing:.6px;text-transform:uppercase}
+.rc h3{font-size:22px;color:var(--ac);margin:4px 0 6px}
+.rc h4{font:700 16px "Chakra Petch";margin:0 0 8px}
+.rc p{color:var(--soft);font-size:15px}
+.rc ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14.5px;color:var(--soft)}
+.rc li{position:relative;padding-left:16px}
+.rc li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:2px;background:var(--c,var(--ac))}
+.rc.good{--c:var(--ok)}
+.rc.bad{--c:var(--warn)}
+.s7{grid-column:span 7}.s5{grid-column:span 5}.s6{grid-column:span 6}.s4{grid-column:span 4}.s12{grid-column:span 12}
+.crv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;height:110px;margin-top:6px}
+.crv>div{display:flex;flex-direction:column;gap:6px}
+.crv .b{flex:1;display:flex;gap:5px;align-items:flex-end;justify-content:center;border-bottom:1px solid #353545}
+.crv .b i{width:32%;border-radius:5px 5px 0 0;background:var(--c)}
+.crv span{text-align:center;font-size:12.5px;color:var(--mute);font-weight:600}
+.lg{display:flex;gap:14px;font-size:12.5px;color:var(--mute);margin-top:8px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.lane{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.lane .pt{width:36px;height:36px}
+.lane em{font:700 11px "Chakra Petch";color:var(--mute);font-style:normal;padding:0 2px}
+.vd{margin-left:auto;font:700 11px Inter;padding:3px 9px;border-radius:99px}
+.vd.w{background:#3ccf8e26;color:var(--ok)}
+.vd.e{background:var(--card2);color:var(--soft)}
+.vd.l{background:#facc1526;color:var(--warn)}
+
+/* Série */
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.gm{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;border-top:4px solid var(--s)}
+.gm .k{display:flex;justify-content:space-between;align-items:center;font:700 14px "Chakra Petch";margin-bottom:10px}
+.gm .k span{font:700 11.5px Inter;padding:2px 9px;border-radius:99px}
+.gm .k .w{background:#3ccf8e26;color:var(--ok)}
+.gm .k .l{background:#ff5a6a26;color:var(--enemy)}
+.gm .k .c{background:#8b7cff26;color:var(--ac)}
+.gm .pts{display:flex;gap:4px;flex-wrap:wrap}
+.gm .pts .pt{width:30px;height:30px;border-radius:7px}
+.gm .pts .pt.lock{filter:grayscale(1) brightness(.55);position:relative}
+.gm p{color:var(--soft);font-size:15px;margin-top:10px}
+.legal{font-size:12px;color:var(--mute);max-width:70em;margin-top:14px;line-height:1.5}
+@media(max-width:1000px){.range{grid-template-columns:repeat(2,minmax(0,1fr))}.games{grid-template-columns:minmax(0,1fr)}.rep>*{grid-column:span 12}}
+@media(max-width:640px){.range{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr)}.board .tm{display:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M84 8 H32 L18 22 V44 L30 56 H62 L66 60 V72 L62 76 H16 V92 H68 L82 78 V56 L68 42 H38 L34 38 V28 L38 24 H84 Z"/></svg><span>SORYNA <em>DRAFT</em></span></a>
+    <div class="links">
+      <a href="#fonctions">Fonctionnalités</a>
+      <a href="#conseils">Conseils</a>
+      <a href="#analyse">Analyse</a>
+      <a href="#serie">Bo3, Bo5, fearless</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn dl" href="#telecharger">Télécharger</a>
+  </div>
+</nav>
+
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Drafte comme une équipe pro.</h1>
+      <p class="lead">Soryna Draft simule une draft League of Legends dans l'ordre officiel des tournois. À chaque pick et à chaque ban, elle te conseille ce que jouerait une équipe pro, et pourquoi. La draft finie, un clic t'explique ta composition : forces, faiblesses, temps forts et plan de jeu.</p>
+      <div class="cta">
+        <a class="btn dl" href="https://github.com/blayto35/soryna-team-builder/releases/latest/download/SorynaDraft-Setup.exe">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          Télécharger pour Windows <small>v2.0.0</small>
+        </a>
+        <a class="btn" href="#conseils">Voir les conseils</a>
+      </div>
+      <div class="facts">
+        <span><b>Ordre</b> officiel des tournois</span>
+        <span><b>Bo1 · Bo3 · Bo5</b> et fearless</span>
+        <span><b>Meta</b> Worlds 2026</span>
+      </div>
+    </div>
+    <div>
+      <div class="app" aria-label="Aperçu de l'écran de draft de Soryna Draft" role="img">
+  <div class="top"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M84 8 H32 L18 22 V44 L30 56 H62 L66 60 V72 L62 76 H16 V92 H68 L82 78 V56 L68 42 H38 L34 38 V28 L38 24 H84 Z"/></svg>SORYNA <em>DRAFT</em><span class="c">Bo3</span><span class="c a">Fearless</span><span class="c">Partie 1</span></div>
+  <div class="board"><div class="tlx"><i class="d" style="--s:var(--blue)"></i><i class="d" style="--s:var(--red)"></i><i class="d" style="--s:var(--blue)"></i><i class="d" style="--s:var(--red)"></i><i class="d" style="--s:var(--blue)"></i><i class="d" style="--s:var(--red)"></i><i class="g"></i><i class="d" style="--s:var(--blue)"></i><i class="d" style="--s:var(--red)"></i><i class="d" style="--s:var(--red)"></i><i class="d" style="--s:var(--blue)"></i><i class="d" style="--s:var(--blue)"></i><i class="d" style="--s:var(--red)"></i><i class="g"></i><i class="d" style="--s:var(--red)"></i><i class="d" style="--s:var(--blue)"></i><i class="d" style="--s:var(--red)"></i><i class="d" style="--s:var(--blue)"></i><i class="g"></i><i class="d" style="--s:var(--red)"></i><i class="n" style="--s:var(--blue)"></i><i class="" style="--s:var(--blue)"></i><i class="" style="--s:var(--red)"></i></div><div class="tm" style="--s:var(--blue)"><div class="th">Mon équipe <span>Toi</span></div><div class="bn"><i class="x" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nautilus.png)"></i><i class="x" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ambessa.png)"></i><i class="x" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ezreal.png)"></i><i class="x" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kalista.png)"></i><i class="x" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Varus.png)"></i></div><div class="sl "><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/LeeSin.png)"></i><div><b>Lee Sin</b><small>Jungle</small></div></div><div class="sl "><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Syndra.png)"></i><div><b>Syndra</b><small>Mid</small></div></div><div class="sl "><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renekton.png)"></i><div><b>Renekton</b><small>Top</small></div></div><div class="sl now"><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Alistar.png)"></i><div><b>Alistar</b><small>Sélectionné</small></div></div><div class="sl "></div></div><div class="ctr"><div class="bnr"><b>Pick 4 · <em>côté bleu</em></b> <span style="color:var(--mute)">— à toi</span><p>Double pick final bleu : comble les manques (frontline, engage, dégâts) et contre ce que tu peux.</p></div><div class="sg on"><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Alistar.png)"></i><div><div class="h"><i>1</i><b>Alistar</b><span>Support</span></div><div class="bar"><i style="--w:100%"></i></div><ul><li class="">Priorité pro absolue en Support</li><li class="">Apporte l'engage qui manque</li></ul></div></div><div class="sg "><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ashe.png)"></i><div><div class="h"><i>2</i><b>Ashe</b><span>ADC</span></div><div class="bar"><i style="--w:100%"></i></div><ul><li class="">Priorité haute en pro (ADC)</li><li class="">Renforce le plan « prise de cible »</li></ul></div></div><div class="sg "><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leona.png)"></i><div><div class="h"><i>3</i><b>Leona</b><span>Support</span></div><div class="bar"><i style="--w:97%"></i></div><ul><li class="">Priorité haute en pro (Support)</li><li class="">Plus forte que Renata Glasc tôt</li></ul></div></div></div><div class="tm" style="--s:var(--red)"><div class="th">Adversaire <span class="ia">IA</span></div><div class="bn"><i class="x" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Vi.png)"></i><i class="x" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Nocturne.png)"></i><i class="x" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Cassiopeia.png)"></i><i class="x" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Xayah.png)"></i><i class="x" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rakan.png)"></i></div><div class="sl "><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rumble.png)"></i><div><b>Rumble</b><small>Top</small></div></div><div class="sl "><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renata.png)"></i><div><b>Renata Glasc</b><small>Support</small></div></div><div class="sl "><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viktor.png)"></i><div><b>Viktor</b><small>Mid</small></div></div><div class="sl "><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Poppy.png)"></i><div><b>Poppy</b><small>Jungle</small></div></div><div class="sl "></div></div></div></div>
+      <p class="cap">Aperçu de l'interface, conseils réels de l'application</p>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="fonctions">
+  <div class="wrap">
+    <div class="head">
+      <h2>Une draft de tournoi, simple à lancer.</h2>
+      <p>Choisis ton côté et ton format, coche fearless si tu veux, et lance. L'adversaire est joué par une IA qui drafte comme une équipe pro, ou par toi si tu veux préparer les deux côtés.</p>
+    </div>
+    <div class="feats" id="feats"></div>
+  </div>
+</section>
+
+<section class="band alt" id="conseils">
+  <div class="wrap duo">
+    <div>
+      <h2>Des conseils à chaque étape, expliqués.</h2>
+      <p class="mute" style="margin-top:14px;font-size:18px">Chaque champion disponible est noté pour l'étape en cours, comme le ferait un staff. Les meilleurs remontent, avec leurs raisons en clair.</p>
+      <div class="points">
+        <div><b class="n">1</b><p><b>La meta pro d'abord</b> : priorité de chaque champion par rôle à Worlds 2026, picks sûrs à l'aveugle, picks à garder pour la fin.</p></div>
+        <div><b class="n">2</b><p><b>Le bon moment</b> : un flex tôt pour cacher ton plan, le contre au dernier pick, les bans de phase 2 sur les rôles que l'adversaire n'a pas encore choisis.</p></div>
+        <div><b class="n">3</b><p><b>Ta composition et la sienne</b> : rôles libres, synergies vues en pro (duos bot, jungle et mid), contres connus, frontline, engage, équilibre des dégâts.</p></div>
+      </div>
+    </div>
+    <div><div class="panel"><h3>Picks conseillés · Pick 5 bleu</h3><p class="mute" style="font-size:14px;margin-bottom:6px">Après Alistar, il reste l'ADC à choisir</p><div class="sugs"><div class="sgb on"><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kaisa.png)"></i><div><div class="h"><i>1</i><b>Kai'Sa</b><span>ADC</span></div><div class="bar"><i style="--w:100%"></i></div><ul><li class="">Synergie pro avec Alistar</li><li class="">Priorité haute en pro (ADC)</li></ul></div></div><div class="sgb "><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Caitlyn.png)"></i><div><div class="h"><i>2</i><b>Caitlyn</b><span>ADC</span></div><div class="bar"><i style="--w:91%"></i></div><ul><li class="">Priorité haute en pro (ADC)</li><li class="">Poke sans craindre l'engage adverse</li></ul></div></div><div class="sgb "><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Ashe.png)"></i><div><div class="h"><i>3</i><b>Ashe</b><span>ADC</span></div><div class="bar"><i style="--w:90%"></i></div><ul><li class="">Priorité haute en pro (ADC)</li><li class="">Renforce le plan « prise de cible »</li></ul></div></div></div><div class="adv"><b>Pick 5 · <em>côté rouge</em></b><p>Rouge répond avec le contre : <b style="font-size:14px;font-family:Inter">Caitlyn</b>, « contre Kai'Sa en lane », « plus forte au niveau 2 et 3 ».</p></div></div><p class="sample">Conseils réellement produits par l'application sur cette draft.</p></div>
+  </div>
+</section>
+
+<section class="band" id="analyse">
+  <div class="wrap">
+    <div class="head">
+      <h2>Comprends ta composition avant de lancer la partie.</h2>
+      <p>La draft terminée, le bouton « Comprendre ma composition » ouvre une analyse complète, pensée comme le brief d'un coach avant la partie.</p>
+    </div>
+    <div class="rep" role="img" aria-label="Exemple d'analyse de composition">
+  <div class="rc s7"><div class="k">Identité de ta composition</div><h3>Plongée</h3><p>Ta condition de victoire : plonger la backline adverse et tuer ses carrys avant qu'ils ne frappent. Plan secondaire : prise de cible.</p></div>
+  <div class="rc s5"><div class="k">Leur plan : poke et siège</div><p style="margin-top:8px"><b>Comment le casser :</b> engage vite ou contourne par la jungle, ne commence pas un siège à moitié vie.</p></div>
+  <div class="rc good s6"><h4>Forces</h4><ul><li>Beaucoup de plongée (Renekton, Lee Sin et Kai'Sa) : tu peux atteindre leur backline.</li><li>Synergie vue en pro : Lee Sin + Syndra et Kai'Sa + Alistar.</li><li>Lanes favorables : top et mid. C'est de là que viendra ton avance.</li></ul></div>
+  <div class="rc bad s6"><h4>Faiblesses</h4><ul><li>Wave clear faible : difficile de défendre les tours contre un siège.</li><li>Lane difficile : bot lane. Ton jungler devra y passer du temps.</li><li>L'adversaire scale mieux : chaque minute de plus joue contre toi.</li></ul></div>
+  <div class="rc s4"><h4>Temps forts</h4><div class="crv"><div><div class="b"><i style="--c:var(--blue);height:80%"></i><i style="--c:var(--red);height:67%"></i></div><span>Début</span></div><div><div class="b"><i style="--c:var(--blue);height:67%"></i><i style="--c:var(--red);height:73%"></i></div><span>Milieu</span></div><div><div class="b"><i style="--c:var(--blue);height:53%"></i><i style="--c:var(--red);height:67%"></i></div><span>Fin</span></div></div><div class="lg"><span><i style="--c:var(--blue)"></i>Toi</span><span><i style="--c:var(--red)"></i>Adversaire</span></div><p style="font-size:14px;margin-top:10px">Ta fenêtre de force : le début de partie. Termine avant 30 minutes.</p></div>
+  <div class="rc s4"><h4>Les lanes</h4><div class="lane"><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renekton.png)"></i><em>VS</em><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rumble.png)"></i><span class="vd w">Favorable</span></div><p style="font-size:14px;margin-bottom:12px"><b>Top : joue agressif, crée l'écart avant 20 min.</b></p><div class="lane"><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kaisa.png)"></i><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Alistar.png)"></i><em>VS</em><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Caitlyn.png)"></i><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renata.png)"></i><span class="vd l">Difficile</span></div><p style="font-size:14px;margin-bottom:12px"><b>Bot : laisse venir la vague, joue pour les objets.</b></p></div>
+  <div class="rc s4"><h4>Teamfight</h4><ul><li>Engage : Alistar.</li><li>Entrez ensemble sur leur carry, après la première vague de contrôles.</li><li>Cibles prioritaires : Caitlyn et Viktor.</li><li>Attention à l'ultime de Rumble : combats en terrain ouvert.</li></ul></div>
+</div><p class="sample">Analyse réelle de la draft d'exemple, en version courte.</p>
+    <div class="sheet" id="sheet" style="margin-top:36px"></div>
+  </div>
+</section>
+
+<section class="band alt" id="serie">
+  <div class="wrap">
+    <div class="head">
+      <h2>Bo3, Bo5 et fearless, partie après partie.</h2>
+      <p>Enchaîne les drafts d'une série. Après chaque partie, indique le vainqueur : l'équipe qui a perdu choisit son côté, comme en compétition. En fearless, chaque champion joué est bloqué pour toute la suite.</p>
+    </div>
+    <div class="games">
+  <div class="gm" style="--s:var(--blue)"><div class="k">Partie 1 · côté bleu <span class="l">Défaite</span></div><div class="pts"><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renekton.png)"></i><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/LeeSin.png)"></i><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Syndra.png)"></i><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kaisa.png)"></i><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Alistar.png)"></i></div><div class="pts" style="margin-top:4px"><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rumble.png)"></i><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Poppy.png)"></i><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viktor.png)"></i><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Caitlyn.png)"></i><i class="pt" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renata.png)"></i></div><p>Tu perds : à toi de choisir ton côté pour la suite.</p></div>
+  <div class="gm" style="--s:var(--red)"><div class="k">Partie 2 · côté rouge <span class="c">En cours</span></div><div class="pts"><i class="pt lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renekton.png)"></i><i class="pt lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/LeeSin.png)"></i><i class="pt lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Syndra.png)"></i><i class="pt lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Kaisa.png)"></i><i class="pt lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Alistar.png)"></i><i class="pt lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Rumble.png)"></i><i class="pt lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Poppy.png)"></i><i class="pt lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viktor.png)"></i><i class="pt lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Caitlyn.png)"></i><i class="pt lock" style="background-image:url(https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Renata.png)"></i></div><p>Fearless : ces 10 champions sont bloqués pour les deux équipes. Les conseils se recalculent sur ce qui reste.</p></div>
+  <div class="gm" style="--s:var(--line)"><div class="k">Partie 3 <span style="color:var(--mute)">si besoin</span></div><p style="margin-top:0">En Bo5, jusqu'à 50 champions sortent du pool. Les champions de confort et les pocket picks deviennent décisifs.</p></div>
+</div>
+  </div>
+</section>
+
+<section class="band" id="gamme">
+  <div class="wrap">
+    <div class="head">
+      <h2>La gamme Soryna.</h2>
+      <p>Quatre outils de coaching, une même charte. Draft prépare la partie, Analyse te dit quoi revoir, Review t'aide à le noter pendant la VOD, Suivi garde la progression dans le temps.</p>
+    </div>
+    <div class="range">
+      <div class="prod here" style="--c:#8b7cff"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M84 8 H32 L18 22 V44 L30 56 H62 L66 60 V72 L62 76 H16 V92 H68 L82 78 V56 L68 42 H38 L34 38 V28 L38 24 H84 Z"/></svg><h3>Soryna <em>Draft</em></h3><p>Simule une draft de tournoi avec les conseils de la meta pro, puis analyse ta composition.</p><span class="go mute">Tu es ici</span></div>
+      <a class="prod" href="https://blayto35.github.io/soryna-review/" style="--c:#22d3ee"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M84 8 H32 L18 22 V44 L30 56 H62 L66 60 V72 L62 76 H16 V92 H68 L82 78 V56 L68 42 H38 L34 38 V28 L38 24 H84 Z"/></svg><h3>Soryna <em>Review</em></h3><p>Note les erreurs au timing exact, en overlay pendant la game, et obtiens 3 points clés.</p><span class="go">Voir le site →</span></a>
+      <a class="prod" href="https://blayto35.github.io/soryna-suivi/" style="--c:#ff4fa3"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M84 8 H32 L18 22 V44 L30 56 H62 L66 60 V72 L62 76 H16 V92 H68 L82 78 V56 L68 42 H38 L34 38 V28 L38 24 H84 Z"/></svg><h3>Soryna <em>Suivi</em></h3><p>Suis chaque élève dans le temps : progression, séances, exercices et erreurs qui reviennent.</p><span class="go">Voir le site →</span></a>
+      <a class="prod" href="https://blayto35.github.io/soryna-analyse/" style="--c:#ff8a1f"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M84 8 H32 L18 22 V44 L30 56 H62 L66 60 V72 L62 76 H16 V92 H68 L82 78 V56 L68 42 H38 L34 38 V28 L38 24 H84 Z"/></svg><h3>Soryna <em>Analyse</em></h3><p>Analyse les parties via l'API Riot et classe les moments à revoir en priorité.</p><span class="go">Voir le site →</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="band download" id="telecharger">
+  <div class="wrap">
+    <div>
+      <h2>Télécharge Soryna Draft.</h2>
+      <p>Installe l'application, choisis ton côté et lance ta première draft. Pas de compte, pas de clé d'API : tout fonctionne sur ton PC.</p>
+      <div class="req">
+        <span>Windows 10 ou 11 (64 bits)</span>
+        <span>Connexion pour les portraits</span>
+        <span>Version 2.0.0</span>
+        <span><a class="btn-l" href="https://github.com/blayto35/soryna-team-builder/releases">Toutes les versions</a></span>
+      </div>
+    </div>
+    <div class="files">
+      <a class="file" href="https://github.com/blayto35/soryna-team-builder/releases/latest/download/SorynaDraft-Setup.exe">
+        <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        <div><b>Installeur</b><span>Recommandé · raccourci dans le menu Démarrer</span></div>
+      </a>
+      <a class="file" href="https://github.com/blayto35/soryna-team-builder/releases/latest/download/SorynaDraft-Portable.exe">
+        <svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 17h4"/></svg>
+        <div><b>Version portable</b><span>Un seul .exe, sans installation</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap">
+    <div class="head"><h2>Questions fréquentes</h2></div>
+    <div class="faq" id="faq-list"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#top"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M84 8 H32 L18 22 V44 L30 56 H62 L66 60 V72 L62 76 H16 V92 H68 L82 78 V56 L68 42 H38 L34 38 V28 L38 24 H84 Z"/></svg><span>SORYNA <em>DRAFT</em></span></a>
+    <span class="sig">par <svg class="bmark" viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="M18 8 H68 L82 22 V40 L74 48 L84 58 V80 L72 92 H18 Z M34 24 H62 L66 28 V36 L62 40 H34 Z M34 56 H64 L68 60 V72 L64 76 H34 Z"/></svg> <strong>BLAYTO</strong></span>
+    <span>Projet indépendant · Non affilié à Riot Games</span>
+  </div>
+  <div class="wrap"><p class="legal">Soryna Draft isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p></div>
+</footer>
+
+<script>
+{
+  const ico = {
+    order: '<path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 15l3 3-3 3"/>',
+    side: '<rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/>',
+    series: '<circle cx="6" cy="12" r="3"/><circle cx="12" cy="12" r="3"/><circle cx="18" cy="12" r="3"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    roles: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
+    book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M8 7h7M8 11h7"/>'
+  };
+  const feats = [
+    ['order', 'Ordre officiel', "Bans B-R-B-R-B-R, picks B1, R1-R2, B2-B3, R3, puis la phase 2 : 20 étapes, exactement comme en tournoi."],
+    ['side', 'Ton côté', "Côté bleu pour le first pick, côté rouge pour le double pick et le dernier contre. Les conseils s'adaptent."],
+    ['series', 'Bo1, Bo3, Bo5, fearless', "Enchaîne les parties d'une série. En fearless, un champion joué est bloqué pour la suite."],
+    ['star', 'Conseils pro', "À chaque étape, les meilleurs picks et bans selon la meta pro, avec leurs raisons : priorité, flex, contre, synergie."],
+    ['roles', 'Rôles automatiques', "Chaque pick trouve son rôle, même les flex. Tu peux échanger les rôles d'un clic."],
+    ['book', 'Analyse de la compo', "Forces, faiblesses, temps forts, lanes, plan de jeu, teamfight, menaces, objets. Copiable sur Discord."]
+  ];
+  document.getElementById('feats').innerHTML = feats.map(([i, t, d]) =>
+    `<div class="feat"><div class="ic"><svg viewBox="0 0 24 24">${ico[i]}</svg></div><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+  const parts = [
+    ['01', 'Identité', "Le plan de ta composition (engage, prise de cible, poke, protection du carry, plongée, split-push) et ta condition de victoire."],
+    ['02', 'Forces et faiblesses', "Frontline, engage, protection, wave clear, contrôles, dégâts, synergies, comparés à la composition adverse."],
+    ['03', 'Temps forts', "Ta force au début, au milieu et en fin de partie face à l'adversaire : quand forcer, quand temporiser."],
+    ['04', 'Lanes', "Chaque face-à-face avec son verdict, et comment le jouer : agressif, prudent, ou pour tes pics de puissance."],
+    ['05', 'Plan de jeu', "Chemin de jungle, objectifs prioritaires, milieu et fin de partie, et le plan adverse à casser."],
+    ['06', 'Teamfight et objets', "Qui engage, qui viser, qui protéger, les menaces adverses, et les objets à adapter (anti-soin, résistances…)."]
+  ];
+  document.getElementById('sheet').innerHTML = parts.map(([k, t, d]) =>
+    `<div class="part"><div class="k">${k}</div><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+  const faq = [
+    ["D'où viennent les conseils ?", "D'une base de meta pro intégrée à l'application : priorité de chaque champion par rôle d'après Worlds 2026 et les ligues majeures, picks sûrs à l'aveugle, duos et synergies fréquents en pro, contres connus. Elle est croisée avec le profil de jeu de chaque champion (engage, poke, frontline, courbe de puissance…)."],
+    ["La meta est-elle à jour ?", "La base suit le dernier patch publié avec l'application (actuellement Worlds 2026 et patch 26.24). Elle est mise à jour avec les nouvelles versions de Soryna Draft."],
+    ["Comment joue l'IA adverse ?", "Elle suit les mêmes conseils que toi, de son côté, en choisissant parmi les meilleures options avec un peu de variété : deux drafts ne se ressemblent jamais tout à fait."],
+    ["Et si je veux préparer les deux côtés ?", "Choisis « Je joue les deux côtés » : tu fais aussi les choix adverses, et les conseils suivent le côté qui joue."],
+    ["Comment marche le fearless ?", "Comme en LCK et en LEC : un champion choisi dans une partie de la série, par l'une ou l'autre équipe, ne peut plus être choisi dans les parties suivantes. Les bans, eux, ne bloquent rien."],
+    ["Je me suis trompé de champion.", "Le bouton Annuler (ou Ctrl+Z) revient sur ta dernière action, et sur les choix de l'IA qui ont suivi. Tu peux aussi recommencer la partie en cours."],
+    ["L'analyse remplace-t-elle un coach ?", "Non : ce sont des repères de coach, tirés des profils des champions et de la meta. Ils donnent un plan clair, à adapter à ton équipe, à ton niveau et au patch."],
+    ["Ça fonctionne sur Mac ?", "Pas pour l'instant : l'application est disponible pour Windows 10 et 11, en installeur ou en version portable."]
+  ];
+  document.getElementById('faq-list').innerHTML = faq.map(([q, a]) =>
+    `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+}
+</script>
+</body>
+</html>

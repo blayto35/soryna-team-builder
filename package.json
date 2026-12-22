@@ -1,49 +1,44 @@
 {
-  "name": "soryna-team-builder",
-  "version": "1.2.0",
-  "private": true,
+  "name": "soryna-draft",
+  "productName": "Soryna Draft",
+  "version": "2.0.0",
+  "description": "Simulateur de draft League of Legends : ordre officiel des picks et bans, Bo1/Bo3/Bo5, fearless, conseils fondés sur la meta pro et analyse de la composition.",
+  "main": "src/main.js",
   "author": "Blayto",
-  "description": "Application de bureau Soryna Team Builder",
-  "main": "electron/main.cjs",
+  "license": "UNLICENSED",
+  "private": true,
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis --publish never"
-  },
-  "devDependencies": {
-    "electron": "^45.8.2",
-    "electron-builder": "^26.0.12"
+    "test": "node test/draft.test.js && node test/advisor.test.js",
+    "dist": "electron-builder --win nsis portable --x64 --publish never"
   },
   "build": {
-    "appId": "com.blayto.soryna-team-builder",
-    "productName": "Soryna Team Builder",
-    "asar": true,
+    "appId": "com.blayto.soryna-draft",
+    "productName": "Soryna Draft",
     "files": [
-      "index.html",
-      "styles.css",
-      "app.js",
-      "champions-data.js",
-      "champion-profiles.js",
-      "fonts/chakra-petch-600.woff2",
-      "fonts/chakra-petch-700.woff2",
-      "fonts/OFL.txt",
-      "brand/soryna-draft-icon.svg",
-      "logo.png",
-      "manifest.webmanifest",
-      "service-worker.js",
-      "icons/icon-192.png",
-      "icons/icon-512.png",
-      "electron/main.cjs"
+      "src/**/*",
+      "package.json"
     ],
     "win": {
-      "target": "nsis",
-      "icon": "build/icon.ico"
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "artifactName": "Soryna-Team-Builder-Windows-Setup.exe"
-    }
-  }
+      "artifactName": "SorynaDraft-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "SorynaDraft-Portable.exe"
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "repository": "https://github.com/blayto35/soryna-team-builder"
 }
