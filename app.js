@@ -1,3 +1,10 @@
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+
 const roles = [
   { id: "top", label: "Top", icon: "top" },
   { id: "jungle", label: "Jungle", icon: "jungle" },
@@ -561,7 +568,6 @@ render();
 const installControl = document.querySelector("#install-control");
 const installButton = document.querySelector("#install-button");
 const installStatus = document.querySelector("#install-status");
-let deferredInstallPrompt = null;
 const isInstalled =
   window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 const isElectron = window.location.protocol === "file:" && window.navigator.userAgent.includes("Electron");
@@ -581,11 +587,6 @@ if (isInstalled || isElectron) {
     });
   }
 
-  window.addEventListener("beforeinstallprompt", (event) => {
-    event.preventDefault();
-    deferredInstallPrompt = event;
-  });
-
   installButton.addEventListener("click", async () => {
     if (!window.isSecureContext || window.location.protocol === "file:") {
       showInstallStatus("Pour installer Soryna sur le bureau, ouvre le site avec une adresse HTTPS.");
@@ -593,9 +594,20 @@ if (isInstalled || isElectron) {
     }
 
     if (!deferredInstallPrompt) {
-      showInstallStatus(
-        "Ouvre le menu du navigateur et choisis « Installer Soryna Team Builder » ou « Installer cette application »."
-      );
+      const userAgent = window.navigator.userAgent;
+      if (/Firefox\//i.test(userAgent) && !/Android/i.test(userAgent)) {
+        showInstallStatus("Firefox ne permet pas d’installer ce site comme application. Ouvre-le dans Chrome ou Edge.");
+      } else if (/iPhone|iPad|iPod/i.test(userAgent)) {
+        showInstallStatus("Dans Safari, touche Partager puis « Sur l’écran d’accueil ».");
+      } else if (/Safari\//i.test(userAgent) && !/Chrome|Chromium|Edg\//i.test(userAgent)) {
+        showInstallStatus("Dans Safari sur Mac, choisis Fichier puis « Ajouter au Dock ».");
+      } else if (/Edg\//i.test(userAgent)) {
+        showInstallStatus("Dans Edge, ouvre le menu ⋯ puis Applications > Installer ce site comme application.");
+      } else if (/Chrome|Chromium/i.test(userAgent)) {
+        showInstallStatus("Dans Chrome, ouvre le menu ⋮ puis « Installer Soryna Team Builder ».");
+      } else {
+        showInstallStatus("Ouvre cette page dans Chrome ou Edge, puis choisis « Installer » dans le menu du navigateur.");
+      }
       return;
     }
 
