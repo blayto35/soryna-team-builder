@@ -29,3 +29,7 @@ peut également proposer son option d’installation dans son menu.
 Le logo de l’application installée est généré à partir de `logo.png`. La page et ses
 fichiers principaux restent disponibles hors ligne après leur première visite ; les
 portraits des champions nécessitent toujours une connexion Internet.
+
+Firefox sur ordinateur ne propose pas l’installation directe des PWA. Sur Windows,
+le bouton propose donc aussi le téléchargement de l’installateur. Brave peut utiliser
+l’installation PWA lorsqu’elle est proposée, ou le même installateur de secours.
