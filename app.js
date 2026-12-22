@@ -567,7 +567,6 @@ render();
 
 const installControl = document.querySelector("#install-control");
 const installButton = document.querySelector("#install-button");
-const installerDownload = document.querySelector("#installer-download");
 const installStatus = document.querySelector("#install-status");
 const isInstalled =
   window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -579,18 +578,9 @@ function showInstallStatus(message) {
   installStatus.hidden = false;
 }
 
-function showWindowsInstaller() {
-  if (isWindows) installerDownload.hidden = false;
-}
-
 if (isInstalled || isElectron) {
   installControl.hidden = true;
 } else {
-  installerDownload.hidden = !isWindows;
-  if (isWindows && /Firefox\//i.test(window.navigator.userAgent)) {
-    showInstallStatus("Firefox ne prend pas en charge l’installation PWA. Télécharge puis lance l’installateur Windows ci-dessous.");
-  }
-
   if ("serviceWorker" in navigator && window.isSecureContext && window.location.protocol !== "file:") {
     navigator.serviceWorker.register("./service-worker.js").catch((error) => {
       console.error("Impossible d’activer le cache hors ligne :", error);
@@ -598,35 +588,31 @@ if (isInstalled || isElectron) {
     });
   }
 
-  installButton.addEventListener("click", async () => {
+  installButton.addEventListener("click", async (event) => {
+    if (!deferredInstallPrompt && isWindows) return;
+
     if (!window.isSecureContext || window.location.protocol === "file:") {
+      event.preventDefault();
       showInstallStatus("Pour installer Soryna sur le bureau, ouvre le site avec une adresse HTTPS.");
       return;
     }
 
     if (!deferredInstallPrompt) {
+      event.preventDefault();
       const userAgent = window.navigator.userAgent;
       if (/Firefox\//i.test(userAgent) && !/Android/i.test(userAgent)) {
-        showInstallStatus(
-          isWindows
-            ? "Firefox ne permet pas l’installation directe. Télécharge puis lance l’installateur Windows ci-dessous."
-            : "Firefox ne permet pas l’installation directe. Ouvre cette page dans un navigateur compatible avec les PWA."
-        );
+        showInstallStatus("Firefox ne permet pas l’installation directe des PWA. L’installateur proposé est pour Windows.");
       } else if (/iPhone|iPad|iPod/i.test(userAgent)) {
         showInstallStatus("Dans Safari, touche Partager puis « Sur l’écran d’accueil ».");
       } else if (/Safari\//i.test(userAgent) && !/Chrome|Chromium|Edg\//i.test(userAgent)) {
         showInstallStatus("Dans Safari sur Mac, choisis Fichier puis « Ajouter au Dock ».");
       } else {
-        showInstallStatus(
-          isWindows
-            ? "L’installation directe n’est pas disponible. Utilise l’installateur Windows ci-dessous."
-            : "L’installation directe n’est pas disponible dans ce navigateur. Essaie Chrome ou Edge."
-        );
+        showInstallStatus("L’installation directe n’est pas disponible dans ce navigateur. Essaie Chrome ou Edge.");
       }
-      showWindowsInstaller();
       return;
     }
 
+    event.preventDefault();
     const installPrompt = deferredInstallPrompt;
     deferredInstallPrompt = null;
 
@@ -636,8 +622,7 @@ if (isInstalled || isElectron) {
       showInstallStatus(outcome === "accepted" ? "Installation acceptée." : "Installation annulée.");
     } catch (error) {
       console.error("Impossible de démarrer l’installation :", error);
-      showInstallStatus("Impossible de démarrer l’installation directe. Utilise l’installateur Windows ci-dessous.");
-      showWindowsInstaller();
+      showInstallStatus("Impossible de démarrer l’installation directe. Recharge la page et réessaie.");
     }
   });
 
